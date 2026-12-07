@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warframe Utility – Ardia E2E harness</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <!-- The mock must install Tauri's IPC globals before the React app imports it. -->
+    <script type="module" src="/e2e/ardia/mock-tauri.ts"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

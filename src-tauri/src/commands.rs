@@ -433,3 +433,17 @@ pub fn get_all_mods() -> Result<Vec<String>, AppError> {
     mods.sort();
     Ok(mods)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_mods_are_sorted_and_deduplicated() {
+        let mods = get_all_mods().expect("catalog should be readable");
+        let mut expected = mods.clone();
+        expected.sort();
+        expected.dedup();
+        assert_eq!(mods, expected);
+    }
+}

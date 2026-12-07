@@ -248,3 +248,73 @@ mod tests {
         assert_eq!(mods_rank3.len(), 0);
     }
 }
+
+#[cfg(test)]
+mod proptests {
+    use super::*;
+    use proptest::prelude::*;
+    use std::collections::HashSet;
+
+    const RANK_CAPS: [i32; 6] = [5_000, 22_000, 44_000, 70_000, 99_000, 132_000];
+
+    proptest! {
+        /// Every playable rank has its documented standing cap.
+        #[test]
+        fn max_standing_matches_rank_cap(rank in 0i32..=5) {
+            let state = SyndicateState::new("steel_meridian", 0, rank);
+            prop_assert_eq!(state.max_standing(), RANK_CAPS[rank as usize]);
+        }
+
+        /// The listable quantity is exactly the number of whole 25,000-standing
+        /// offerings covered by the stored standing.
+        #[test]
+        fn listable_quantity_is_whole_offerings(standing in 0i32..=i32::MAX) {
+            let state = SyndicateState::new("red_veil", standing, 5);
+            let cost = i64::from(get_syndicate_cost(&state.faction_key));
+            let quantity = i64::from(state.listable_quantity());
+            let standing = i64::from(standing);
+
+            prop_assert!(quantity >= 0);
+            prop_assert_eq!(quantity, standing / cost);
+            prop_assert!(quantity * cost <= standing);
+            prop_assert!((quantity + 1) * cost > standing);
+        }
+
+        /// More standing can never reduce how many offerings are listable.
+        #[test]
+        fn listable_quantity_is_monotonic(
+            base in 0i32..=i32::MAX / 2,
+            extra in 0i32..=i32::MAX / 2,
+        ) {
+            let low = SyndicateState::new("new_loka", base, 5).listable_quantity();
+            let high = SyndicateState::new("new_loka", base + extra, 5).listable_quantity();
+            prop_assert!(low <= high);
+        }
+
+        /// The mods available at a rank are the union of every rank up to it.
+        #[test]
+        fn syndicate_mods_are_the_rank_union(faction in "[a-z_]{0,32}", rank in 0i32..=5) {
+            let expected: Vec<&'static str> = (0..=rank)
+                .flat_map(|r| get_syndicate_mods_at_rank(&faction, r))
+                .collect();
+            prop_assert_eq!(get_syndicate_mods(&faction, rank), expected);
+        }
+
+        /// Raising a rank never removes a mod from the catalog.
+        #[test]
+        fn syndicate_mods_grow_with_rank(faction in "[a-z_]{0,32}", rank in 0i32..5) {
+            let lower: HashSet<&str> = get_syndicate_mods(&faction, rank).into_iter().collect();
+            let higher: HashSet<&str> = get_syndicate_mods(&faction, rank + 1).into_iter().collect();
+            prop_assert!(lower.is_subset(&higher));
+        }
+
+        /// Ranks above the maximum keep the maximum-rank catalog.
+        #[test]
+        fn syndicate_mods_clamp_at_max_rank(faction in "[a-z_]{0,32}", extra in 0i32..=25) {
+            prop_assert_eq!(
+                get_syndicate_mods(&faction, 5 + extra),
+                get_syndicate_mods(&faction, 5),
+            );
+        }
+    }
+}
