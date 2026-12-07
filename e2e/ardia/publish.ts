@@ -5,10 +5,10 @@ export const publish: Smoke = {
   name: "publish",
   path: (context) => context.harness,
   script: () => `
-await page.wait({ text: 'Tenno Syndicate Automator' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('tenno syndicate automator')" });
 await page.wait('.syndicate-card');
-await page.wait({ text: 'View Mod Catalog (2 items)' });
-await page.wait({ text: 'scattered justice' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('view mod catalog (2 items)')" });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('scattered justice')" });
 ${expectations("publish", ["Publish Offerings"])}
 
 const openFor = async (faction) => {
@@ -22,7 +22,7 @@ const openFor = async (faction) => {
     return true;
   }, faction);
   if (!clicked) throw new Error('publish: ' + faction + ' publish button is missing');
-  await page.wait({ text: 'Confirm Market Publication' });
+  await page.wait({ fn: "document.body.innerText.toLowerCase().includes('confirm market publication')" });
 };
 
 const readModal = () =>

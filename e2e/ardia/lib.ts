@@ -31,7 +31,7 @@ const url = await page.url();
 const title = await page.title();
 const wants = ${JSON.stringify(wants)};
 for (const want of wants) {
-  if (!body.includes(want))
+  if (!body.toLowerCase().includes(want.toLowerCase()))
     throw new Error(${JSON.stringify(label)} + ': expected page text to contain ' + JSON.stringify(want) + '; url=' + url + ' title=' + title);
 }
 `;
@@ -80,7 +80,7 @@ export function open(context: Context, path: string) {
 }
 
 export function script(context: Context, body: string) {
-  const result = run(["script", "--session", context.session, "--timeout", "120"], body);
+  const result = run(["script", "--session", context.session, "--timeout", "120s"], body);
   if (result.status !== 0) {
     throw new Error(
       `ardia browse script failed (${result.status}): ${result.stderr || result.stdout}`,

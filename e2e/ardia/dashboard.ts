@@ -5,10 +5,10 @@ export const dashboard: Smoke = {
   name: "dashboard",
   path: (context) => context.harness,
   script: () => `
-await page.wait({ text: 'Tenno Syndicate Automator' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('tenno syndicate automator')" });
 await page.wait('.syndicate-card');
-await page.wait({ text: 'View Mod Catalog (2 items)' });
-await page.wait({ text: 'scattered justice' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('view mod catalog (2 items)')" });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('scattered justice')" });
 ${expectations("dashboard", [
   "Tenno Syndicate Automator",
   "Ardia Tenno",

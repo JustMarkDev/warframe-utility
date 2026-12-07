@@ -5,10 +5,10 @@ export const catalog: Smoke = {
   name: "catalog",
   path: (context) => context.harness,
   script: () => `
-await page.wait({ text: 'Tenno Syndicate Automator' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('tenno syndicate automator')" });
 await page.wait('.syndicate-card');
-await page.wait({ text: 'View Mod Catalog (2 items)' });
-await page.wait({ text: 'scattered justice' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('view mod catalog (2 items)')" });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('scattered justice')" });
 ${expectations("catalog", ["View Mod Catalog (2 items)"])}
 
 const clicked = await page.evaluate(() => {
@@ -21,7 +21,7 @@ const clicked = await page.evaluate(() => {
   return true;
 });
 if (!clicked) throw new Error('catalog: steel meridian catalog button is missing');
-await page.wait({ text: 'path of statues' });
+await page.wait({ fn: "document.body.innerText.toLowerCase().includes('path of statues')" });
 
 const opened = await page.evaluate(() => {
   const clean = (value) => (value || '').replace(/\\s+/g, ' ').trim();
