@@ -441,6 +441,15 @@ mod tests {
     #[test]
     fn all_mods_are_sorted_and_deduplicated() {
         let mods = get_all_mods().expect("catalog should be readable");
+        assert!(
+            mods.len() > 100,
+            "catalog is unexpectedly small: {}",
+            mods.len()
+        );
+        assert!(
+            mods.iter().any(|m| m == "assimilate"),
+            "catalog is missing a known Arbiters mod"
+        );
         let mut expected = mods.clone();
         expected.sort();
         expected.dedup();
