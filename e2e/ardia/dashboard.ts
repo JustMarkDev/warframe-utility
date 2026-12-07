@@ -7,6 +7,8 @@ export const dashboard: Smoke = {
   script: () => `
 await page.wait({ text: 'Tenno Syndicate Automator' });
 await page.wait('.syndicate-card');
+await page.wait({ text: 'View Mod Catalog (2 items)' });
+await page.wait({ text: 'scattered justice' });
 ${expectations("dashboard", [
   "Tenno Syndicate Automator",
   "Ardia Tenno",

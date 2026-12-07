@@ -7,6 +7,8 @@ export const catalog: Smoke = {
   script: () => `
 await page.wait({ text: 'Tenno Syndicate Automator' });
 await page.wait('.syndicate-card');
+await page.wait({ text: 'View Mod Catalog (2 items)' });
+await page.wait({ text: 'scattered justice' });
 ${expectations("catalog", ["View Mod Catalog (2 items)"])}
 
 const clicked = await page.evaluate(() => {
